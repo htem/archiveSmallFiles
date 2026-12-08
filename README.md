@@ -13,7 +13,13 @@ Tools for bundling datasets with huge file counts into `.tar` files before they 
 
 ## Using the scripts
 
-Use the lab's shared copy so everyone runs the same version:
+The lab's shared copy of this repo is at:
+
+```
+/n/data3_vast/hms/neurobio/htem/archive/archiveSmallFiles
+```
+
+Use it so everyone runs the same version. Add its `bin/` folder to your PATH:
 
 ```bash
 export PATH=/n/data3_vast/hms/neurobio/htem/archive/archiveSmallFiles/bin:$PATH
