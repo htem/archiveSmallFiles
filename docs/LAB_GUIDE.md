@@ -55,12 +55,13 @@ Put `.snapshot` at the **parent** level as shown above, not inside the dataset. 
 
 ## 4. Setup
 
+Use the lab's shared copy:
+
 ```bash
-git clone https://github.com/htem/archiveSmallFiles.git
-export PATH=$PWD/archiveSmallFiles/bin:$PATH
+export PATH=/n/data3_vast/hms/neurobio/htem/archive/archiveSmallFiles/bin:$PATH
 ```
 
-Add the `export PATH` line to your `~/.bashrc`. **Note:** this will move to the htem/gtalign GitHub repo in the future.
+Add that line to your `~/.bashrc`. (To change the scripts, clone https://github.com/htem/archiveSmallFiles.git to your own space instead.) **Note:** this will move to the htem/gtalign GitHub repo in the future.
 
 ---
 
