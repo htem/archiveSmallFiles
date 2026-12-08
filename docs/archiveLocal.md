@@ -18,29 +18,48 @@ Cold storage is for data we're done with. Getting files back is slow and has to 
 
 ## Step 1: Tar the data into staging
 
-Run this **on the local server**, inside `tmux` so it keeps running if you disconnect. It can take days.
+Run this **on the local server**, inside `tmux` or `screen` so it keeps running if you disconnect. It can take days.
 
 ```bash
 tmux new -s archive
 
 SRC=/emlode18_pool1/emlode18_tank1
-DST=/n/data3_vast/hms/neurobio/htem/cold_staging/emlode18_tank1_tar_$(date +%Y%m%d)
+DST=/n/data3_vast/hms/neurobio/htem/cold_staging/emlode18_tank1_tar_20261208   # today's date; keep it fixed
 
-/n/data3_vast/hms/neurobio/htem/archive/archiveSmallFiles/bin/tar_and_copy.sh --verify "$SRC" "$DST" 2>&1 | tee "$DST.log"
+/n/data3_vast/hms/neurobio/htem/archive/archiveSmallFiles/bin/tar_and_copy.sh --verify "$SRC" "$DST" 2>&1 | tee -a "$DST.log"
 ```
 
-- For now, `DST` goes in `cold_staging`. Once HMS IT gives us a Standby mount, `DST` will be a Standby path instead, and this doc will be updated.
-- Each folder becomes `name.tar` plus a checksum file, `name.tar.sha256`. The original data is not changed.
-- If it stops or anything fails, **run the same command again**. Finished folders are skipped and the rest are redone.
-- It's done when the last line says `failed=0`.
+- Each folder becomes `name.tar` plus a checksum file, `name.tar.sha256`. `--verify` checks every tar against the original data as it goes. The original data is not changed.
+- If it stops or anything fails, **run the exact same command again**, with the same `DST`. Finished folders are skipped and the rest are redone.
+- For now, `DST` goes in `cold_staging`. Once HMS IT gives us a Standby mount, `DST` will be a Standby path instead.
 
-## Step 2: Check it
+## Step 2: Check it finished
+
+```bash
+tail -1 "$DST.log"   # must say failed=0
+du -sh "$DST"        # total size, for the request
+```
+
+If it doesn't say `failed=0`, the log lists the folders that failed. Run the step 1 command again.
+
+Then do a final checksum check of every tar. This re-reads all the data, so it can take days. Run it in `tmux` too. It writes one line per tar to a log file instead of the terminal.
 
 ```bash
 cd "$DST"
-shopt -s dotglob && sha256sum -c *.sha256 | grep -v ': OK$'   # should print nothing
-du -sh .                                                       # total size, for the request
+shopt -s dotglob   # makes * also match hidden files (names starting with .)
+stdbuf -oL sha256sum -c *.sha256 > "$DST.check.log" 2>&1
 ```
+
+From any other terminal, you can check on it:
+
+```bash
+DST=/n/data3_vast/hms/neurobio/htem/cold_staging/emlode18_tank1_tar_20261208   # same DST as step 1
+grep -cE ": (OK|FAILED)" "$DST.check.log"   # tars checked so far
+ls -A "$DST" | grep -c '\.sha256$'    # total to check
+grep -v ': OK$' "$DST.check.log"      # problems; should print nothing
+```
+
+It's done when the first two numbers match. Nothing should be printed by the last command.
 
 ## Step 3: Request Cold storage
 

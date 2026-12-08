@@ -1,4 +1,6 @@
-# Archiving Large-Scale Datasets on O2: A Lab Guide
+# Archiving Large-Scale Datasets on O2 Active Storage
+
+> **Note:** HMS IT is currently handling this for data on O2 active storage. This guide is kept for reference. It is unrelated to archiving data from local lab servers, which is covered in [archiveLocal.md](archiveLocal.md).
 
 **Purpose:** Anyone who has finished generating a dataset with large file counts and needs to get it off active storage.
 
